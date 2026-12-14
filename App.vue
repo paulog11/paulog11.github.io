@@ -1,10 +1,67 @@
 <template>
-  <ProjectList :projects="apps" />
+  <main class="relative w-screen h-screen overflow-hidden bg-night text-paper font-body">
+    <ShinjukuMap
+      :active-preset="activePreset"
+      :orbiting="orbiting"
+      :theme-id="resolvedThemeId"
+      @user-interact="orbiting = false"
+    />
+    <ProjectOverlay
+      :projects="apps"
+      :presets="presets"
+      :active-preset-id="activePreset.id"
+      :orbiting="orbiting"
+      :atmosphere-mode="atmosphereMode"
+      :jst-label="jstInfo.label"
+      @select-preset="selectPreset"
+      @toggle-orbit="orbiting = !orbiting"
+      @cycle-atmosphere="cycleAtmosphere"
+    />
+  </main>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import ProjectList from './components/ProjectList.vue'
+import { ref, computed, defineAsyncComponent, onMounted, onBeforeUnmount } from 'vue'
+import ProjectOverlay from './components/ProjectOverlay.vue'
+import { CAMERA_PRESETS, getTokyoClockInfo } from './map/shinjukuData.js'
+
+const ShinjukuMap = defineAsyncComponent(() => import('./components/ShinjukuMap.vue'))
+
+const presets = CAMERA_PRESETS
+const activePreset = ref(presets[0])
+const orbiting = ref(false)
+
+const MODES = ['midnight', 'dusk', 'jst']
+const atmosphereMode = ref('midnight')
+const jstInfo = ref(getTokyoClockInfo())
+
+let clockTimer = null
+
+const resolvedThemeId = computed(() =>
+  atmosphereMode.value === 'jst' ? jstInfo.value.themeId : atmosphereMode.value,
+)
+
+function cycleAtmosphere() {
+  const idx = MODES.indexOf(atmosphereMode.value)
+  atmosphereMode.value = MODES[(idx + 1) % MODES.length]
+  if (atmosphereMode.value === 'jst') {
+    jstInfo.value = getTokyoClockInfo()
+  }
+}
+
+function selectPreset(preset) {
+  activePreset.value = preset
+}
+
+onMounted(() => {
+  clockTimer = setInterval(() => {
+    jstInfo.value = getTokyoClockInfo()
+  }, 30_000)
+})
+
+onBeforeUnmount(() => {
+  if (clockTimer) clearInterval(clockTimer)
+})
 
 const apps = ref([
   {

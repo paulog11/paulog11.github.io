@@ -1,8 +1,24 @@
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
   background-color: #070A12;
   -webkit-font-smoothing: antialiased;
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(7, 10, 18, 0.72) !important;
+  color: rgba(232, 227, 216, 0.55) !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: rgba(255, 179, 71, 0.75) !important;
 }
